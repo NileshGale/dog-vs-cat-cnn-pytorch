@@ -18,6 +18,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const progressBarFill = document.getElementById('progressBarFill');
     const detailClass = document.getElementById('detailClass');
     const detailRawProb = document.getElementById('detailRawProb');
+    const ambiguityAlert = document.getElementById('ambiguityAlert');
+    const ambiguityNote = document.getElementById('ambiguityNote');
     const errorAlert = document.getElementById('errorAlert');
     const errorMessage = document.getElementById('errorMessage');
 
@@ -140,6 +142,14 @@ document.addEventListener('DOMContentLoaded', () => {
         // Update Details
         detailClass.textContent = prediction.class;
         detailRawProb.textContent = `${prediction.raw_probability} (${(prediction.raw_probability * 100).toFixed(1)}% Dog)`;
+
+        // Handle Ambiguity / Mixed Subjects Alert
+        if (prediction.is_ambiguous) {
+            ambiguityNote.textContent = prediction.ambiguity_note || "Features of both Cat and Dog detected in this image. Binary classifier selected dominant subject.";
+            ambiguityAlert.classList.remove('hidden');
+        } else {
+            ambiguityAlert.classList.add('hidden');
+        }
 
         // Show Results
         resultPlaceholder.classList.add('hidden');

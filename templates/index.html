@@ -137,6 +137,15 @@
                                 <span class="detail-value">3-Layer CNN</span>
                             </div>
                         </div>
+
+                        <!-- Ambiguity Warning Alert -->
+                        <div class="ambiguity-alert hidden" id="ambiguityAlert">
+                            <span class="ambiguity-icon">⚠️</span>
+                            <div>
+                                <strong class="ambiguity-title">Mixed Subjects / Moderate Confidence</strong>
+                                <p id="ambiguityNote">Features of both Cat and Dog detected in this image. Binary classifier selected dominant subject.</p>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Error Alert -->
@@ -180,6 +189,7 @@
         <!-- Footer -->
         <footer class="app-footer">
             <p>Dog vs Cat Classifier • Lightweight PyTorch & Flask Demo</p>
+            <p class="footer-subtext">Love and support <a href="https://www.instagram.com/known_strang3r?igsh=MWtxbnk4a3JwY2xnMg==" target="_blank" rel="noopener noreferrer">Insta</a> ❤️</p>
         </footer>
     </div>
 

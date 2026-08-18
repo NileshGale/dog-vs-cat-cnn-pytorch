@@ -100,8 +100,15 @@ def predict_image(image_bytes):
         predicted_class = "Cat"
         confidence = (1.0 - prob) * 100.0
         
+    # Ambiguity check: If probability is in the mixed range (0.20 <= prob <= 0.80), both features exist in image
+    is_ambiguous = (0.20 <= prob <= 0.80)
+    ambiguity_note = "Features of both Cat and Dog detected in this image. Binary classifier selected dominant subject." if is_ambiguous else ""
+
     return {
         "class": predicted_class,
         "confidence": round(confidence, 2),
-        "raw_probability": round(prob, 4)
+        "raw_probability": round(prob, 4),
+        "is_ambiguous": is_ambiguous,
+        "ambiguity_note": ambiguity_note
     }
+

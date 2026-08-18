@@ -479,6 +479,32 @@ body {
     color: var(--text-primary);
 }
 
+/* Ambiguity Alert */
+.ambiguity-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    background-color: #fffbe6;
+    color: #d48806;
+    border: 1px solid #ffe58f;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-md);
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+}
+
+.ambiguity-icon {
+    font-size: 1.1rem;
+}
+
+.ambiguity-title {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #b7791f;
+    margin-bottom: 0.15rem;
+}
+
 /* Error Alert */
 .error-alert {
     display: flex;
@@ -536,6 +562,27 @@ body {
     color: var(--text-muted);
     font-size: 0.85rem;
     background-color: var(--card-bg);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.footer-subtext {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.app-footer a {
+    color: var(--primary-color);
+    font-weight: 600;
+    text-decoration: none;
+    transition: color var(--transition-fast);
+}
+
+.app-footer a:hover {
+    color: var(--primary-hover);
+    text-decoration: underline;
 }
 
 /* Utility */

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Lightweight PyTorch CNN Dog vs Cat Image Classifier Web Application built with Flask.">
+    <title>Dog vs Cat Classifier | PyTorch AI</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-wrapper">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-container">
+                <div class="brand">
+                    <div class="brand-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                    </div>
+                    <div class="brand-text">
+                        <h1>PetVision AI</h1>
+                        <span class="badge">PyTorch CNN • 83.2% Accuracy</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <span class="status-indicator">
+                        <span class="dot"></span> Model Ready
+                    </span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-container">
+            <section class="hero-section">
+                <h2>Dog vs Cat Classifier</h2>
+                <p>Upload any image of a cat or dog to see real-time classification powered by our custom Convolutional Neural Network.</p>
+            </section>
+
+            <div class="classifier-grid">
+                <!-- Upload Box -->
+                <div class="card upload-card">
+                    <div class="card-header">
+                        <h3>Image Upload</h3>
+                        <p class="subtitle">Supports JPG, PNG, WEBP, BMP</p>
+                    </div>
+
+                    <form id="uploadForm" class="upload-form">
+                        <div class="drop-zone" id="dropZone">
+                            <input type="file" id="fileInput" name="file" accept="image/*" class="file-input">
+                            <div class="drop-zone-content" id="dropZoneContent">
+                                <div class="upload-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="17 8 12 3 7 8"></polyline>
+                                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                                    </svg>
+                                </div>
+                                <p class="primary-text">Drag & drop your image here</p>
+                                <p class="secondary-text">or <span class="browse-btn">Browse File</span></p>
+                            </div>
+
+                            <!-- Image Preview Container -->
+                            <div class="preview-container hidden" id="previewContainer">
+                                <img id="imagePreview" src="" alt="Selected Preview">
+                                <button type="button" id="removeImgBtn" class="remove-btn" title="Remove image">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="predictBtn" class="btn btn-primary" disabled>
+                            <span class="btn-text">Classify Image</span>
+                            <span class="spinner hidden" id="btnSpinner"></span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Result Card -->
+                <div class="card result-card">
+                    <div class="card-header">
+                        <h3>Prediction Results</h3>
+                        <p class="subtitle">AI Model Output & Confidence</p>
+                    </div>
+
+                    <div class="result-placeholder" id="resultPlaceholder">
+                        <div class="placeholder-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                <polyline points="21 15 16 10 5 21"></polyline>
+                            </svg>
+                        </div>
+                        <p>Upload an image and click <strong>Classify Image</strong> to view AI predictions.</p>
+                    </div>
+
+                    <div class="result-content hidden" id="resultContent">
+                        <div class="prediction-badge-wrapper">
+                            <span class="class-label" id="classLabel">--</span>
+                            <span class="confidence-badge" id="confidenceBadge">0%</span>
+                        </div>
+
+                        <div class="confidence-meter">
+                            <div class="meter-labels">
+                                <span>Confidence</span>
+                                <span id="meterPercent">0%</span>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" id="progressBarFill" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="details-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">Predicted Class</span>
+                                <span class="detail-value" id="detailClass">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Raw Probability P(Dog)</span>
+                                <span class="detail-value" id="detailRawProb">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Input Resolution</span>
+                                <span class="detail-value">150 x 150 px</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Model Architecture</span>
+                                <span class="detail-value">3-Layer CNN</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Error Alert -->
+                    <div class="error-alert hidden" id="errorAlert">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                        <span id="errorMessage">An error occurred while classifying the image.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Model Info Footer Card -->
+            <section class="info-card">
+                <div class="info-item">
+                    <div class="info-icon">🧠</div>
+                    <div>
+                        <h4>Convolutional Architecture</h4>
+                        <p>3 Conv-BatchNorm-ReLU-MaxPool blocks followed by 512-node dense layer with Dropout (0.5).</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon">⚡</div>
+                    <div>
+                        <h4>Real-Time PyTorch Inference</h4>
+                        <p>Inputs normalized to [-1, 1] range and evaluated instantly via PyTorch tensor pipeline.</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon">📊</div>
+                    <div>
+                        <h4>Trained & Validated</h4>
+                        <p>Saved state checkpoint (<code>best_model.pth</code>) trained with Adam optimizer on PetImages dataset.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Dog vs Cat Classifier • Lightweight PyTorch & Flask Demo</p>
+        </footer>
+    </div>
+
+    <!-- Main JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

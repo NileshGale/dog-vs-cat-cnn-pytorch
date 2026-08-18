@@ -1,13 +1,16 @@
-# Dog vs. Cat Classifier using PyTorch (CNN)
+# Dog vs. Cat Classifier using PyTorch & Flask
 
-This repository contains a PyTorch-based Convolutional Neural Network (CNN) designed to classify images of cats and dogs. The project demonstrates the full machine learning pipeline: from data preprocessing and augmentation to model building, training, evaluation, and hyperparameter tuning.
+This repository contains a PyTorch-based Convolutional Neural Network (CNN) designed to classify images of cats and dogs, complete with a modern, lightweight Flask Web UI for real-time image prediction.
 
 ---
 
-## 📌 Repository Information
+## 📌 Features
 
-- **Suggested Repository Name:** `dog-vs-cat-cnn-pytorch`
-- **Suggested Repository Description:** `A PyTorch-based Convolutional Neural Network (CNN) for binary image classification of dogs and cats, featuring data augmentation, batch normalization, and dropout regularization.`
+- **Custom PyTorch CNN**: 3-layer Convolutional architecture with Batch Normalization, ReLU activations, Max Pooling, and Dropout regularization.
+- **High Accuracy**: Reaches **~83.2% accuracy** on unseen test datasets.
+- **Flask Web Application**: Real-time image classification interface.
+- **Lightweight Light-Themed UI**: Built with HTML5, CSS custom properties, drag-and-drop file upload, live client-side image preview, and animated confidence meters.
+- **REST API Endpoint**: `/predict` endpoint returning JSON predictions and probability scores.
 
 ---
 
@@ -16,76 +19,71 @@ This repository contains a PyTorch-based Convolutional Neural Network (CNN) desi
 ```
 Dog_and_Cat_Classifier/
 │
-├── PetImages/                # Dataset directory containing subfolders 'Cat' and 'Dog' (Excluded from Git)
-├── dog_and_cat_cnn.ipynb     # Jupyter Notebook containing code, training experiments & tuning
-├── best_model.pth            # The trained weights of the best CNN model checkpoint (Excluded from Git)
-├── .gitignore                # Excludes large files, datasets, and local configurations
-└── LICENSE                   # MIT License
+├── PetImages/                # Dataset directory containing 'Cat' and 'Dog' subfolders (Excluded from Git)
+├── dog_and_cat_cnn.ipynb     # Jupyter Notebook with training loops, experiments & tuning
+├── best_model.pth            # Trained weights checkpoint for the best CNN model
+├── model.py                  # PyTorch model architecture & inference prediction function
+├── app.py                    # Flask web application server & API endpoints
+├── requirements.txt          # Python project dependencies
+│
+├── templates/
+│   └── index.html            # Lightweight HTML5 web interface
+│
+└── static/
+    ├── css/
+    │   └── style.css         # Light-theme design system & styles
+    └── js/
+        └── main.js           # Drag-and-drop, preview, and AJAX interaction script
 ```
 
 ---
 
-## 🧠 Model Architecture & Details
+## 🧠 Model Architecture
 
-The project constructs a custom Convolutional Neural Network (CNN) built with `PyTorch`. Below is the architecture detail for the final tuned version:
+The custom Convolutional Neural Network (CNN) is built with `PyTorch`:
 
-1. **Feature Extraction (`conv_layers`):**
-   - **Layer 1:** 2D Convolution (3 input channels $\rightarrow$ 32 output channels, 3x3 kernel, padding=1) $\rightarrow$ Batch Normalization $\rightarrow$ ReLU $\rightarrow$ MaxPool (2x2)
-   - **Layer 2:** 2D Convolution (32 channels $\rightarrow$ 64 channels, 3x3 kernel, padding=1) $\rightarrow$ Batch Normalization $\rightarrow$ ReLU $\rightarrow$ MaxPool (2x2)
-   - **Layer 3:** 2D Convolution (64 channels $\rightarrow$ 128 channels, 3x3 kernel, padding=1) $\rightarrow$ Batch Normalization $\rightarrow$ ReLU $\rightarrow$ MaxPool (2x2)
+1. **Feature Extractor (`conv_layers`):**
+   - **Conv Block 1:** `Conv2d(3 -> 32, k=3, p=1)` $\rightarrow$ `BatchNorm2d` $\rightarrow$ `ReLU` $\rightarrow$ `MaxPool2d(2x2)`
+   - **Conv Block 2:** `Conv2d(32 -> 64, k=3, p=1)` $\rightarrow$ `BatchNorm2d` $\rightarrow$ `ReLU` $\rightarrow$ `MaxPool2d(2x2)`
+   - **Conv Block 3:** `Conv2d(64 -> 128, k=3, p=1)` $\rightarrow$ `BatchNorm2d` $\rightarrow$ `ReLU` $\rightarrow$ `MaxPool2d(2x2)`
 
-2. **Classification Head (`fc_layers`):**
-   - Flatten layer converting 3D feature map to 1D vector ($18 \times 18 \times 128 = 41,472$ nodes)
-   - Fully Connected (Linear) Layer: 41,472 $\rightarrow$ 512 nodes
-   - Dropout (probability = 0.5) to prevent overfitting
+2. **Classifier Head (`fc_layers`):**
+   - Flatten Layer ($18 \times 18 \times 128 = 41,472$ nodes)
+   - Fully Connected Layer: $41,472 \rightarrow 512$ nodes
+   - Dropout (probability = 0.5)
    - ReLU Activation
-   - Fully Connected Output Layer: 512 $\rightarrow$ 1 (outputting raw logits for binary classification)
+   - Output Layer: $512 \rightarrow 1$ (raw logits for binary classification)
 
 ---
 
-## 🚀 How It Works & Pipeline
+## 🚀 Quick Start & Installation
 
-1. **Dataset Split:**
-   The `PetImages` dataset is split into **70% Training**, **15% Validation**, and **15% Testing**.
-
-2. **Data Preprocessing & Augmentation:**
-   To generalize the model better, the training set uses transformations:
-   - Resize to $150 \times 150$ pixels
-   - Random Horizontal Flips
-   - Random Rotations (up to $15^\circ$)
-   - Color Jitter (brightness and contrast adjustments)
-   - Normalization matching standard distributions
-
-3. **Loss Function and Optimizer:**
-   - **Loss:** `BCEWithLogitsLoss` (Binary Cross Entropy with Logits)
-   - **Optimizer:** `Adam` optimizer (learning rate = 0.001)
-
-4. **Training Loop:**
-   - Run for 10 epochs.
-   - Evaluates on the Validation set after each epoch.
-   - Saves only the checkpoint with the lowest validation loss to `best_model.pth`.
-
-5. **Evaluation:**
-   - Loads the best checkpoint (`best_model.pth`) and calculates accuracy on the unseen Test dataset.
-   - Reaches ~**83% accuracy** on the test dataset.
-
----
-
-## 💻 Setup and Usage
-
-### Prerequisites
-Ensure you have the following packages installed:
+### 1. Install Dependencies
+Ensure Python 3.8+ is installed, then install the required packages:
 ```bash
-pip install torch torchvision jupyterlab
+pip install -r requirements.txt
 ```
 
-### Running the Notebook
-1. Place your dataset inside a folder named `PetImages/` with two subfolders: `Cat` and `Dog`.
-2. Open the notebook:
-   ```bash
-   jupyter notebook dog_and_cat_cnn.ipynb
-   ```
-3. Run all cells to preprocess, train, tune, and evaluate the classifier model.
+### 2. Run the Flask Web Application
+Launch the web interface locally:
+```bash
+python app.py
+```
+Open your browser and navigate to **`http://127.0.0.1:5000`**.
+
+### 3. (Optional) Run Training via Jupyter Notebook
+To retrain or experiment with model hyperparameters:
+```bash
+jupyter notebook dog_and_cat_cnn.ipynb
+```
+
+---
+
+## 🌐 Web Application Preview
+
+- **Drag & Drop Upload**: Easily drop image files (`.jpg`, `.png`, `.webp`, `.bmp`).
+- **Live Preview**: Inspect images before classification.
+- **Instant AI Feedback**: Displays predicted class badge (**Dog 🐶** or **Cat 🐱**), confidence percentage, and raw output probabilities.
 
 ---
 
